@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from hello_agents import SimpleAgent
 from starlette.middleware.cors import CORSMiddleware
 
 from backend.app.config import get_settings
@@ -37,6 +38,15 @@ async def root():
 @app.get("/health-check")
 async def health():
     return {"status": "OK"}
+
+@app.get("/llm-check")
+async def llm_check():
+    simple_agent = SimpleAgent(
+        name="check",
+        llm = get_llm()
+    )
+    result = simple_agent.run("你好，你是谁？")
+    return {"status": "OK", "result": result}
 
 if __name__ == "__main__":
     import uvicorn
