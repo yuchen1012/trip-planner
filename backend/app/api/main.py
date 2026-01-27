@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from hello_agents import SimpleAgent
 from starlette.middleware.cors import CORSMiddleware
 
+from backend.app.api.routes import trip
 from backend.app.config import get_settings
 from backend.app.services.llm_service import get_llm
 
@@ -22,6 +23,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(trip.router)
 
 @app.get("/")
 async def root():

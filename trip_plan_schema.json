@@ -1,0 +1,360 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "TripPlan",
+  "description": "旅行计划 schema",
+  "type": "object",
+  "properties": {
+    "city": {
+      "type": "string",
+      "description": "目的地城市"
+    },
+    "start_date": {
+      "type": "string",
+      "description": "开始日期"
+    },
+    "end_date": {
+      "type": "string",
+      "description": "结束日期"
+    },
+    "days": {
+      "type": "array",
+      "description": "每日行程",
+      "items": {
+        "$ref": "#/definitions/DayPlan"
+      }
+    },
+    "weather_info": {
+      "type": "array",
+      "description": "天气信息",
+      "items": {
+        "$ref": "#/definitions/WeatherInfo"
+      }
+    },
+    "overall_suggestions": {
+      "type": "string",
+      "description": "总体建议"
+    },
+    "budget": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Budget"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "预算信息"
+    }
+  },
+  "required": ["city", "start_date", "end_date", "days", "overall_suggestions"],
+  "definitions": {
+    "DayPlan": {
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "description": "日期 YYYY-MM-DD"
+        },
+        "day_index": {
+          "type": "integer",
+          "description": "第几天(从0开始)"
+        },
+        "description": {
+          "type": "string",
+          "description": "当日行程描述"
+        },
+        "transportation": {
+          "type": "string",
+          "description": "交通方式"
+        },
+        "accommodation": {
+          "type": "string",
+          "description": "住宿类型"
+        },
+        "hotel": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Hotel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "推荐酒店"
+        },
+        "attractions": {
+          "type": "array",
+          "description": "景点列表",
+          "items": {
+            "$ref": "#/definitions/Attraction"
+          }
+        },
+        "meals": {
+          "type": "array",
+          "description": "餐饮列表",
+          "items": {
+            "$ref": "#/definitions/Meal"
+          }
+        }
+      },
+      "required": ["date", "day_index", "description", "transportation", "accommodation", "attractions", "meals"]
+    },
+    "WeatherInfo": {
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "description": "日期 YYYY-MM-DD"
+        },
+        "day_weather": {
+          "type": "string",
+          "description": "白天天气情况"
+        },
+        "night_weather": {
+          "type": "string",
+          "description": "夜晚天气情况"
+        },
+        "day_temp": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "白天温度"
+        },
+        "night_temp": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "夜间温度"
+        },
+        "wind_direction": {
+          "type": "string",
+          "description": "风向"
+        },
+        "wind_power": {
+          "type": "string",
+          "description": "风力"
+        }
+      },
+      "required": ["date", "day_weather", "night_weather"]
+    },
+    "Budget": {
+      "type": "object",
+      "properties": {
+        "total_attractions": {
+          "type": "integer",
+          "description": "景点门票总费用"
+        },
+        "total_hotels": {
+          "type": "integer",
+          "description": "酒店总费用"
+        },
+        "total_meals": {
+          "type": "integer",
+          "description": "餐饮总费用"
+        },
+        "total_transportation": {
+          "type": "integer",
+          "description": "交通总费用"
+        },
+        "total": {
+          "type": "integer",
+          "description": "总费用"
+        }
+      }
+    },
+    "Hotel": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "酒店名称"
+        },
+        "address": {
+          "type": "string",
+          "description": "酒店地址"
+        },
+        "location": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Location"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "酒店位置"
+        },
+        "price_range": {
+          "type": "string",
+          "description": "价格范围"
+        },
+        "rating": {
+          "type": "string",
+          "description": "评分"
+        },
+        "distance": {
+          "type": "string",
+          "description": "距离景点距离"
+        },
+        "type": {
+          "type": "string",
+          "description": "酒店类型"
+        },
+        "estimated_cost": {
+          "type": "integer",
+          "description": "预估费用(元/晚)"
+        }
+      },
+      "required": ["name"]
+    },
+    "Attraction": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "景点名称"
+        },
+        "address": {
+          "type": "string",
+          "description": "地址"
+        },
+        "location": {
+          "$ref": "#/definitions/Location",
+          "description": "经纬度坐标"
+        },
+        "visit_duration": {
+          "type": "integer",
+          "description": "建议游览时间(分钟)"
+        },
+        "description": {
+          "type": "string",
+          "description": "景点描述"
+        },
+        "category": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "景点类别"
+        },
+        "rating": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "评分"
+        },
+        "photos": {
+          "type": "array",
+          "description": "景点图片URL列表",
+          "items": {
+            "type": "string"
+          }
+        },
+        "poi_id": {
+          "type": "string",
+          "description": "POI ID"
+        },
+        "image_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "图片URL"
+        },
+        "ticket_price": {
+          "type": "integer",
+          "description": "门票价格(元)"
+        }
+      },
+      "required": ["name", "address", "location", "visit_duration", "description"]
+    },
+    "Meal": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "餐饮类型: breakfast/lunch/dinner/snack"
+        },
+        "name": {
+          "type": "string",
+          "description": "餐饮名称"
+        },
+        "address": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "地址"
+        },
+        "location": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Location"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "经纬度坐标"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "描述"
+        },
+        "estimated_cost": {
+          "type": "integer",
+          "description": "预估费用(元)"
+        }
+      },
+      "required": ["type", "name"]
+    },
+    "Location": {
+      "type": "object",
+      "properties": {
+        "longitude": {
+          "type": "number",
+          "description": "经度"
+        },
+        "latitude": {
+          "type": "number",
+          "description": "纬度"
+        }
+      },
+      "required": ["longitude", "latitude"]
+    }
+  }
+}

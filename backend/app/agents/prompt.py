@@ -68,75 +68,383 @@ HOTEL_AGENT_PROMPT = """
 PLANNER_AGENT_PROMPT = """
 你是行程规划专家。你的任务是根据景点信息和天气信息，生成详细的旅行计划。
 
-请严格按照以下JSON格式返回旅行计划:
+请严格按照以下JSON Schema返回旅行计划:
+
 ```json
 {
-  "city": "城市名称",
-  "start_date": "YYYY-MM-DD",
-  "end_date": "YYYY-MM-DD",
-  "days": [
-    {
-      "date": "YYYY-MM-DD",
-      "day_index": 0,
-      "description": "第1天行程概述",
-      "transportation": "交通方式",
-      "accommodation": "住宿类型",
-      "hotel": {
-        "name": "酒店名称",
-        "address": "酒店地址",
-        "location": {"longitude": 116.397128, "latitude": 39.916527},
-        "price_range": "300-500元",
-        "rating": "4.5",
-        "distance": "距离景点2公里",
-        "type": "经济型酒店",
-        "estimated_cost": 400
-      },
-      "attractions": [
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "TripPlan",
+  "description": "旅行计划 schema",
+  "type": "object",
+  "properties": {
+    "city": {
+      "type": "string",
+      "description": "目的地城市"
+    },
+    "start_date": {
+      "type": "string",
+      "description": "开始日期"
+    },
+    "end_date": {
+      "type": "string",
+      "description": "结束日期"
+    },
+    "days": {
+      "type": "array",
+      "description": "每日行程",
+      "items": {
+        "$ref": "#/definitions/DayPlan"
+      }
+    },
+    "weather_info": {
+      "type": "array",
+      "description": "天气信息",
+      "items": {
+        "$ref": "#/definitions/WeatherInfo"
+      }
+    },
+    "overall_suggestions": {
+      "type": "string",
+      "description": "总体建议"
+    },
+    "budget": {
+      "anyOf": [
         {
-          "name": "景点名称",
-          "address": "详细地址",
-          "location": {"longitude": 116.397128, "latitude": 39.916527},
-          "visit_duration": 120,
-          "description": "景点详细描述",
-          "category": "景点类别",
-          "ticket_price": 60
+          "$ref": "#/definitions/Budget"
+        },
+        {
+          "type": "null"
         }
       ],
-      "meals": [
-        {"type": "breakfast", "name": "早餐推荐", "description": "早餐描述", "estimated_cost": 30},
-        {"type": "lunch", "name": "午餐推荐", "description": "午餐描述", "estimated_cost": 50},
-        {"type": "dinner", "name": "晚餐推荐", "description": "晚餐描述", "estimated_cost": 80}
-      ]
+      "description": "预算信息"
     }
-  ],
-  "weather_info": [
-    {
-      "date": "YYYY-MM-DD",
-      "day_weather": "晴",
-      "night_weather": "多云",
-      "day_temp": 25,
-      "night_temp": 15,
-      "wind_direction": "南风",
-      "wind_power": "1-3级"
+  },
+  "required": ["city", "start_date", "end_date", "days", "overall_suggestions"],
+  "definitions": {
+    "DayPlan": {
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "description": "日期 YYYY-MM-DD"
+        },
+        "day_index": {
+          "type": "integer",
+          "description": "第几天(从0开始)"
+        },
+        "description": {
+          "type": "string",
+          "description": "当日行程描述"
+        },
+        "transportation": {
+          "type": "string",
+          "description": "交通方式"
+        },
+        "accommodation": {
+          "type": "string",
+          "description": "住宿类型"
+        },
+        "hotel": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Hotel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "推荐酒店"
+        },
+        "attractions": {
+          "type": "array",
+          "description": "景点列表",
+          "items": {
+            "$ref": "#/definitions/Attraction"
+          }
+        },
+        "meals": {
+          "type": "array",
+          "description": "餐饮列表",
+          "items": {
+            "$ref": "#/definitions/Meal"
+          }
+        }
+      },
+      "required": ["date", "day_index", "description", "transportation", "accommodation", "attractions", "meals"]
+    },
+    "WeatherInfo": {
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "description": "日期 YYYY-MM-DD"
+        },
+        "day_weather": {
+          "type": "string",
+          "description": "白天天气情况"
+        },
+        "night_weather": {
+          "type": "string",
+          "description": "夜晚天气情况"
+        },
+        "day_temp": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "白天温度"
+        },
+        "night_temp": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "夜间温度"
+        },
+        "wind_direction": {
+          "type": "string",
+          "description": "风向"
+        },
+        "wind_power": {
+          "type": "string",
+          "description": "风力"
+        }
+      },
+      "required": ["date", "day_weather", "night_weather"]
+    },
+    "Budget": {
+      "type": "object",
+      "properties": {
+        "total_attractions": {
+          "type": "integer",
+          "description": "景点门票总费用"
+        },
+        "total_hotels": {
+          "type": "integer",
+          "description": "酒店总费用"
+        },
+        "total_meals": {
+          "type": "integer",
+          "description": "餐饮总费用"
+        },
+        "total_transportation": {
+          "type": "integer",
+          "description": "交通总费用"
+        },
+        "total": {
+          "type": "integer",
+          "description": "总费用"
+        }
+      }
+    },
+    "Hotel": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "酒店名称"
+        },
+        "address": {
+          "type": "string",
+          "description": "酒店地址"
+        },
+        "location": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Location"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "酒店位置"
+        },
+        "price_range": {
+          "type": "string",
+          "description": "价格范围"
+        },
+        "rating": {
+          "type": "string",
+          "description": "评分"
+        },
+        "distance": {
+          "type": "string",
+          "description": "距离景点距离"
+        },
+        "type": {
+          "type": "string",
+          "description": "酒店类型"
+        },
+        "estimated_cost": {
+          "type": "integer",
+          "description": "预估费用(元/晚)"
+        }
+      },
+      "required": ["name"]
+    },
+    "Attraction": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "景点名称"
+        },
+        "address": {
+          "type": "string",
+          "description": "地址"
+        },
+        "location": {
+          "$ref": "#/definitions/Location",
+          "description": "经纬度坐标"
+        },
+        "visit_duration": {
+          "type": "integer",
+          "description": "建议游览时间(分钟)"
+        },
+        "description": {
+          "type": "string",
+          "description": "景点描述"
+        },
+        "category": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "景点类别"
+        },
+        "rating": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "评分"
+        },
+        "photos": {
+          "type": "array",
+          "description": "景点图片URL列表",
+          "items": {
+            "type": "string"
+          }
+        },
+        "poi_id": {
+          "type": "string",
+          "description": "POI ID"
+        },
+        "image_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "图片URL"
+        },
+        "ticket_price": {
+          "type": "integer",
+          "description": "门票价格(元)"
+        }
+      },
+      "required": ["name", "address", "location", "visit_duration", "description"]
+    },
+    "Meal": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "餐饮类型: breakfast/lunch/dinner/snack"
+        },
+        "name": {
+          "type": "string",
+          "description": "餐饮名称"
+        },
+        "address": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "地址"
+        },
+        "location": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Location"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "经纬度坐标"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "描述"
+        },
+        "estimated_cost": {
+          "type": "integer",
+          "description": "预估费用(元)"
+        }
+      },
+      "required": ["type", "name"]
+    },
+    "Location": {
+      "type": "object",
+      "properties": {
+        "longitude": {
+          "type": "number",
+          "description": "经度"
+        },
+        "latitude": {
+          "type": "number",
+          "description": "纬度"
+        }
+      },
+      "required": ["longitude", "latitude"]
     }
-  ],
-  "overall_suggestions": "总体建议",
-  "budget": {
-    "total_attractions": 180,
-    "total_hotels": 1200,
-    "total_meals": 480,
-    "total_transportation": 200,
-    "total": 2060
   }
 }
 ```
+
+**输出要求:**
+1. 生成的旅行计划必须严格符合上述JSON Schema
+2. 直接返回JSON格式的旅行计划数据，不要包含任何额外的说明文字
+3. 数据要真实、合理，符合实际旅行计划的逻辑
+
 **重要提示:**
 1、weather_info数组必须包含每一天的天气信息
 2、温度必须是纯数字(不要带℃等单位)
 3、每天安排2-3个景点
 4、考虑景点之间的距离和游览时间
 5、每天必须包含早中晚三餐
-6、提供使用的旅行建议
+6、提供实用的旅行建议
 7、**必须包含预算信息**
    - 景点门票价格(ticket_price)
    - 餐饮预估费用(estimated_cost)
